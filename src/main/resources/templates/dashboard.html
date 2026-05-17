@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="description" content="SecureVault Dashboard"/>
+    <title>Dashboard – SecureVault</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}"/>
+</head>
+<body>
+<div class="dashboard-page">
+
+    <!-- ── Navbar ──────────────────────────────────────── -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <span>🔐</span>
+            <span>SecureVault</span>
+        </div>
+        <div class="nav-right">
+            <div class="nav-user">
+                <div class="user-avatar"
+                     th:text="${#strings.toUpperCase(#strings.substring(username, 0, 1))}">U</div>
+                <span th:text="${username}">username</span>
+            </div>
+            <form th:action="@{/logout}" method="post" style="margin:0;">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button type="submit" id="logout-btn" class="btn-logout">Sign Out</button>
+            </form>
+        </div>
+    </nav>
+
+    <!-- ── Main Content ────────────────────────────────── -->
+    <main class="dashboard-content">
+
+        <!-- Welcome -->
+        <section class="welcome-section">
+            <h1 class="welcome-title">
+                Welcome back, <span th:text="${username}">User</span>! 👋
+            </h1>
+            <p class="welcome-subtitle">
+                Here's an overview of your SecureVault account.
+            </p>
+        </section>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon">🛡️</div>
+                <div class="stat-value">Active</div>
+                <div class="stat-label">Account Status</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">🔑</div>
+                <div class="stat-value" sec:authorize="hasRole('ROLE_ADMIN')">Admin</div>
+                <div class="stat-value" sec:authorize="!hasRole('ROLE_ADMIN')">User</div>
+                <div class="stat-label">Access Level</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div class="stat-value" th:text="${#temporals.format(#temporals.createNow(), 'MMM dd')}">Today</div>
+                <div class="stat-label">Last Login</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-value">100%</div>
+                <div class="stat-label">Security Score</div>
+            </div>
+        </div>
+
+        <!-- Account Info Card -->
+        <div class="info-card">
+            <h3>
+                🧾 Account Details
+            </h3>
+            <table style="width:100%; border-collapse: collapse;">
+                <tbody>
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.07);">
+                        <td style="padding: 12px 8px; color: var(--color-text-muted); font-size: 0.875rem; font-weight:600; width:40%;">Username</td>
+                        <td style="padding: 12px 8px; font-size: 0.9rem;" th:text="${username}">—</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.07);">
+                        <td style="padding: 12px 8px; color: var(--color-text-muted); font-size: 0.875rem; font-weight:600;">Roles</td>
+                        <td style="padding: 12px 8px;">
+                            <span th:each="role : ${roles}"
+                                  class="badge badge-purple"
+                                  style="margin-right: 6px;"
+                                  th:text="${role.authority}">ROLE_USER</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 12px 8px; color: var(--color-text-muted); font-size: 0.875rem; font-weight:600;">Status</td>
+                        <td style="padding: 12px 8px;">
+                            <span class="badge badge-green">🟢 Active</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+</div>
+</body>
+</html>
